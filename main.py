@@ -142,6 +142,40 @@ def chat():
             'name': agent_info.get('name', agent_id.replace('_', ' ').title()),
         })
 
+    # Initialize chat with welcome messages if not exists
+    if 'chat_messages' not in session:
+        session['chat_messages'] = []
+
+        # Add initial welcome messages from each agent
+        for agent in active_agents:
+            initial_prompt = f"""You are the {agent['name']}. Start the conversation by:
+            1. Briefly introducing yourself and your role
+            2. Ask the user to share their goals related to your expertise
+            3. Be concise and engaging"""
+
+            try:
+                response = asyncio.run(llm_interface.generate(
+                    prompt=initial_prompt,
+                    provider=LLMProvider.OPENAI,
+                    context={
+                        'agent_id': agent['id'],
+                        'agent_role': agent['name']
+                    }
+                ))
+
+                session['chat_messages'].append({
+                    'sender': agent['id'],
+                    'content': response
+                })
+            except Exception as e:
+                logger.error(f"Error getting initial response from agent {agent['id']}: {e}")
+                session['chat_messages'].append({
+                    'sender': agent['id'],
+                    'content': f"Hello! I am the {agent['name']}. Please share your goals with me so I can assist you better."
+                })
+
+        session.modified = True
+
     # Get chat history from session
     messages = session.get('chat_messages', [])
 
@@ -156,10 +190,6 @@ async def send_message():
     if not message:
         return redirect(url_for('chat'))
 
-    # Initialize chat history if not exists
-    if 'chat_messages' not in session:
-        session['chat_messages'] = []
-
     # Add user message to history
     session['chat_messages'].append({
         'sender': 'user',
@@ -170,13 +200,35 @@ async def send_message():
     selected_agents = session.get('selected_agents', [])
     for agent_id in selected_agents:
         try:
-            # Generate response using OpenAI through the LLM interface
+            agent_name = agent_id.replace('_', ' ').title()
+
+            # Create a contextual prompt based on agent role
+            role_context = {
+                'motivation_mapping': 'Analyze user motivations and suggest ways to align them with their goals',
+                'goal_setting': 'Help establish clear, achievable goals and create action plans',
+                'behavior_monitoring': 'Analyze behavior patterns and suggest improvements',
+                'social_dynamics': 'Examine social aspects and recommend engagement strategies',
+                'emotional_anchoring': 'Address emotional components and provide support',
+                'habit_formation': 'Guide in developing sustainable habits',
+                'evolution': 'Suggest ways to adapt and grow',
+                'analytics': 'Provide data-driven insights and recommendations'
+            }
+
+            agent_prompt = f"""You are the {agent_name}. Your role is to {role_context.get(agent_id, 'assist the user')}.
+            Review the user's message: "{message}"
+
+            Respond in character as the {agent_name}, focusing on your specific expertise.
+            Be concise, practical, and engaging.
+            If the user hasn't shared their goals yet, guide them to share relevant goals."""
+
+            # Generate response using OpenAI
             response = await llm_interface.generate(
-                prompt=message,
+                prompt=agent_prompt,
                 provider=LLMProvider.OPENAI,
                 context={
                     'agent_id': agent_id,
-                    'agent_role': agent_id.replace('_', ' ').title()
+                    'agent_role': agent_name,
+                    'previous_messages': session.get('chat_messages', [])
                 }
             )
 
