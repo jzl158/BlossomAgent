@@ -34,12 +34,16 @@
 
     <div class="row mt-4">
         <div class="col-12">
-            <form method="POST" action="{{ url_for('send_message') }}" id="chat-form">
+            <form method="POST" action="{{ url_for('send_message') }}" id="chat-form" class="mb-3">
                 <div class="input-group">
                     <input type="text" class="form-control" name="message" placeholder="Type your message..." required>
                     <button type="submit" class="btn btn-primary">Send</button>
                 </div>
             </form>
+            <div class="text-end">
+                <a href="{{ url_for('clear_chat') }}" class="btn btn-secondary btn-sm">Clear Chat</a>
+                <a href="{{ url_for('agents') }}" class="btn btn-outline-primary btn-sm ms-2">Select Different Agents</a>
+            </div>
         </div>
     </div>
 </div>
@@ -49,11 +53,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Scroll to bottom of chat
     const chatContainer = document.getElementById('chat-messages');
     chatContainer.scrollTop = chatContainer.scrollHeight;
-    
+
     // Auto-submit on enter
     const form = document.getElementById('chat-form');
     const input = form.querySelector('input[name="message"]');
-    
+
     input.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();

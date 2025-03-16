@@ -106,6 +106,9 @@ def activate_agents():
 
     selected_agents = request.form.getlist('selected_agents')
 
+    # Clear previous chat history when selecting new agents
+    session.pop('chat_messages', None)
+
     # Store selected agents in session
     session['selected_agents'] = selected_agents
 
@@ -254,6 +257,13 @@ def send_message():
             })
 
     session.modified = True
+    return redirect(url_for('chat'))
+
+@app.route('/clear_chat')
+def clear_chat():
+    """Clear chat history"""
+    logger.info("Clearing chat history")
+    session.pop('chat_messages', None)
     return redirect(url_for('chat'))
 
 @app.route('/health')
