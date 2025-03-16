@@ -184,7 +184,7 @@ def chat():
                          messages=messages)
 
 @app.route('/send_message', methods=['POST'])
-async def send_message():
+def send_message():
     """Handle sending messages in chat"""
     message = request.form.get('message')
     if not message:
@@ -222,7 +222,7 @@ async def send_message():
             If the user hasn't shared their goals yet, guide them to share relevant goals."""
 
             # Generate response using OpenAI
-            response = await llm_interface.generate(
+            response = asyncio.run(llm_interface.generate(
                 prompt=agent_prompt,
                 provider=LLMProvider.OPENAI,
                 context={
@@ -230,7 +230,7 @@ async def send_message():
                     'agent_role': agent_name,
                     'previous_messages': session.get('chat_messages', [])
                 }
-            )
+            ))
 
             # Add agent response to history
             session['chat_messages'].append({
