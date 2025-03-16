@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Agent Selection{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Select Agents to Interact With</h2>
+        <form method="POST" action="{{ url_for('activate_agents') }}" class="mt-4">
+            <div class="row">
+                {% for agent in available_agents %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="selected_agents" 
+                                       value="{{ agent.id }}" id="agent-{{ agent.id }}"
+                                       {% if agent.active %}checked{% endif %}>
+                                <label class="form-check-label" for="agent-{{ agent.id }}">
+                                    <h5 class="card-title">{{ agent.name }}</h5>
+                                    <p class="card-text">{{ agent.description }}</p>
+                                    <span class="badge {% if agent.active %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {{ 'Active' if agent.active else 'Inactive' }}
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Update Agents</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h3>Active Agents Status</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Status</th>
+                        <th>Last Update</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for agent in active_agents %}
+                    <tr>
+                        <td>{{ agent.name }}</td>
+                        <td>
+                            <span class="badge bg-{{ agent.status_color }}">
+                                {{ agent.status }}
+                            </span>
+                        </td>
+                        <td>{{ agent.last_update }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" 
+                                    onclick="viewAgentDetails('{{ agent.id }}')">
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
