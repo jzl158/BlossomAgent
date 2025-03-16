@@ -111,6 +111,7 @@ def activate_agents():
 
     # Store selected agents in session
     session['selected_agents'] = selected_agents
+    logger.debug(f"Selected agents: {selected_agents}")
 
     # Deactivate all agents not in selection
     for agent_id in agent_manager.active_agents.copy():
@@ -121,6 +122,10 @@ def activate_agents():
     for agent_id in selected_agents:
         if agent_id not in agent_manager.active_agents:
             asyncio.run(agent_manager.start_agent(agent_id))
+
+    # Ensure session is saved
+    session.modified = True
+    logger.info("Redirecting to chat interface")
 
     # Redirect to chat interface
     return redirect(url_for('chat'))
