@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Agent Chat{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Chat with Selected Agents</h2>
+            <div class="badge-group">
+                {% for agent in active_agents %}
+                <span class="badge bg-primary me-2">{{ agent.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="chat-container bg-dark p-3 rounded" style="height: 400px; overflow-y: auto;">
+                <div id="chat-messages">
+                    {% for message in messages %}
+                    <div class="message mb-3 {% if message.sender == 'user' %}text-end{% endif %}">
+                        <div class="message-content p-2 rounded {% if message.sender == 'user' %}bg-primary{% else %}bg-secondary{% endif %}">
+                            <small class="text-light">{{ message.sender }}</small>
+                            <p class="mb-0 text-light">{{ message.content }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <form method="POST" action="{{ url_for('send_message') }}" id="chat-form">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="message" placeholder="Type your message..." required>
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Scroll to bottom of chat
+    const chatContainer = document.getElementById('chat-messages');
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Auto-submit on enter
+    const form = document.getElementById('chat-form');
+    const input = form.querySelector('input[name="message"]');
+    
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            form.submit();
+        }
+    });
+});
+</script>
+{% endblock %}

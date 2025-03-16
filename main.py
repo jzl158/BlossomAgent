@@ -1,10 +1,12 @@
 import logging
 import os
-from flask import Flask, jsonify, render_template, request, redirect, url_for
+import asyncio
+from flask import Flask, jsonify, render_template, request, redirect, url_for, session
 from utils.framework import Framework
 from utils.agent_manager import AgentManager
 from data.models import init_db
 from llm.llm_interface import LLMInterface
+from llm.providers import LLMProvider
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -105,6 +107,9 @@ def activate_agents():
 
     selected_agents = request.form.getlist('selected_agents')
 
+    # Store selected agents in session
+    session['selected_agents'] = selected_agents
+
     # Deactivate all agents not in selection
     for agent_id in agent_manager.active_agents.copy():
         if agent_id not in selected_agents:
@@ -115,7 +120,81 @@ def activate_agents():
         if agent_id not in agent_manager.active_agents:
             asyncio.run(agent_manager.start_agent(agent_id))
 
-    return redirect(url_for('agents'))
+    # Redirect to chat interface
+    return redirect(url_for('chat'))
+
+@app.route('/chat')
+def chat():
+    """Chat interface for interacting with selected agents"""
+    logger.info("Chat interface accessed")
+
+    # Get selected agents from session
+    selected_agents = session.get('selected_agents', [])
+    if not selected_agents:
+        return redirect(url_for('agents'))
+
+    # Get active agents info
+    active_agents = []
+    for agent_id in selected_agents:
+        agent_info = agent_manager.agent_metrics.get(agent_id, {})
+        active_agents.append({
+            'id': agent_id,
+            'name': agent_info.get('name', agent_id.replace('_', ' ').title()),
+        })
+
+    # Get chat history from session
+    messages = session.get('chat_messages', [])
+
+    return render_template('chat.html',
+                         active_agents=active_agents,
+                         messages=messages)
+
+@app.route('/send_message', methods=['POST'])
+async def send_message():
+    """Handle sending messages in chat"""
+    message = request.form.get('message')
+    if not message:
+        return redirect(url_for('chat'))
+
+    # Initialize chat history if not exists
+    if 'chat_messages' not in session:
+        session['chat_messages'] = []
+
+    # Add user message to history
+    session['chat_messages'].append({
+        'sender': 'user',
+        'content': message
+    })
+
+    # Get responses from active agents
+    selected_agents = session.get('selected_agents', [])
+    for agent_id in selected_agents:
+        try:
+            # Generate response using OpenAI through the LLM interface
+            response = await llm_interface.generate(
+                prompt=message,
+                provider=LLMProvider.OPENAI,
+                context={
+                    'agent_id': agent_id,
+                    'agent_role': agent_id.replace('_', ' ').title()
+                }
+            )
+
+            # Add agent response to history
+            session['chat_messages'].append({
+                'sender': agent_id,
+                'content': response
+            })
+
+        except Exception as e:
+            logger.error(f"Error getting response from agent {agent_id}: {e}")
+            session['chat_messages'].append({
+                'sender': agent_id,
+                'content': "Sorry, I encountered an error while processing your message."
+            })
+
+    session.modified = True
+    return redirect(url_for('chat'))
 
 @app.route('/health')
 def health_check():
@@ -147,7 +226,6 @@ async def initialize_system():
         raise
 
 # Initialize the system at startup
-import asyncio
 try:
     asyncio.run(initialize_system())
     logger.info("System initialization completed")
