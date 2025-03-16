@@ -5,8 +5,7 @@ from flask import Flask, jsonify, render_template, request, redirect, url_for, s
 from utils.framework import Framework
 from utils.agent_manager import AgentManager
 from data.models import init_db
-from llm.llm_interface import LLMInterface
-from llm.providers import LLMProvider
+from llm.providers import LLMProviderManager, LLMProvider
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -18,7 +17,7 @@ app.secret_key = os.environ.get("SESSION_SECRET")
 # Initialize components
 framework = Framework()
 agent_manager = AgentManager()
-llm_interface = LLMInterface()
+llm_provider = LLMProviderManager()
 
 @app.route('/')
 def index():
@@ -157,7 +156,7 @@ def chat():
             Keep your response concise and engaging, focusing on getting the user to share their goals."""
 
             try:
-                response = asyncio.run(llm_interface.generate(
+                response = asyncio.run(llm_provider.generate(
                     prompt=initial_prompt,
                     provider=LLMProvider.OPENAI,
                     context={
@@ -230,7 +229,7 @@ def send_message():
             5. If the user hasn't shared goals, guide them to share relevant goals"""
 
             # Generate response using OpenAI
-            response = asyncio.run(llm_interface.generate(
+            response = asyncio.run(llm_provider.generate(
                 prompt=agent_prompt,
                 provider=LLMProvider.OPENAI,
                 context={
