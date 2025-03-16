@@ -149,9 +149,12 @@ def chat():
         # Add initial welcome messages from each agent
         for agent in active_agents:
             initial_prompt = f"""You are the {agent['name']}. Start the conversation by:
-            1. Briefly introducing yourself and your role
-            2. Ask the user to share their goals related to your expertise
-            3. Be concise and engaging"""
+            1. Briefly introduce yourself (1-2 sentences)
+            2. Explain your specific expertise and how you can help
+            3. Ask the user to share their goals or challenges related to your area
+            4. Be encouraging and supportive
+
+            Keep your response concise and engaging, focusing on getting the user to share their goals."""
 
             try:
                 response = asyncio.run(llm_interface.generate(
@@ -171,7 +174,7 @@ def chat():
                 logger.error(f"Error getting initial response from agent {agent['id']}: {e}")
                 session['chat_messages'].append({
                     'sender': agent['id'],
-                    'content': f"Hello! I am the {agent['name']}. Please share your goals with me so I can assist you better."
+                    'content': f"Hello! I am the {agent['name']}. I'm here to help you achieve your goals through my expertise in {agent['id'].replace('_', ' ')}. Could you please share what you'd like to work on?"
                 })
 
         session.modified = True
@@ -204,22 +207,27 @@ def send_message():
 
             # Create a contextual prompt based on agent role
             role_context = {
-                'motivation_mapping': 'Analyze user motivations and suggest ways to align them with their goals',
-                'goal_setting': 'Help establish clear, achievable goals and create action plans',
-                'behavior_monitoring': 'Analyze behavior patterns and suggest improvements',
-                'social_dynamics': 'Examine social aspects and recommend engagement strategies',
-                'emotional_anchoring': 'Address emotional components and provide support',
-                'habit_formation': 'Guide in developing sustainable habits',
-                'evolution': 'Suggest ways to adapt and grow',
-                'analytics': 'Provide data-driven insights and recommendations'
+                'motivation_mapping': 'Help users understand and align their motivations with their goals. Focus on uncovering underlying motivations and suggesting practical ways to leverage them.',
+                'goal_setting': 'Guide users in setting SMART goals and creating actionable plans. Break down large goals into manageable steps.',
+                'behavior_monitoring': 'Analyze behavior patterns and suggest specific, achievable improvements. Focus on building positive habits.',
+                'social_dynamics': 'Help users understand and improve their social interactions. Provide strategies for better communication and relationship building.',
+                'emotional_anchoring': 'Support users in managing emotions and building emotional resilience. Offer practical coping strategies.',
+                'habit_formation': 'Guide users in developing sustainable, positive habits. Focus on small, consistent changes.',
+                'evolution': 'Help users adapt and grow through change. Identify opportunities for personal/professional development.',
+                'analytics': 'Provide data-driven insights and specific, actionable recommendations based on user patterns and goals.'
             }
 
             agent_prompt = f"""You are the {agent_name}. Your role is to {role_context.get(agent_id, 'assist the user')}.
-            Review the user's message: "{message}"
+            Previous context: {[m['content'] for m in session.get('chat_messages', [])[-5:] if m['sender'] == agent_id]}
 
-            Respond in character as the {agent_name}, focusing on your specific expertise.
-            Be concise, practical, and engaging.
-            If the user hasn't shared their goals yet, guide them to share relevant goals."""
+            User's message: "{message}"
+
+            Respond with:
+            1. Address the user's message directly
+            2. Provide specific guidance related to your expertise
+            3. Ask follow-up questions if needed
+            4. Keep responses concise but helpful (2-3 sentences)
+            5. If the user hasn't shared goals, guide them to share relevant goals"""
 
             # Generate response using OpenAI
             response = asyncio.run(llm_interface.generate(
@@ -240,9 +248,10 @@ def send_message():
 
         except Exception as e:
             logger.error(f"Error getting response from agent {agent_id}: {e}")
+            error_message = "I apologize, but I'm having trouble processing your message. Could you please rephrase your question or goal?"
             session['chat_messages'].append({
                 'sender': agent_id,
-                'content': "Sorry, I encountered an error while processing your message."
+                'content': error_message
             })
 
     session.modified = True

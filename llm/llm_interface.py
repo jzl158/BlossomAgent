@@ -28,70 +28,46 @@ class LLMInterface:
                 api_key=os.environ.get("OPENAI_API_KEY")
             )
 
-        # Anthropic
-        if os.environ.get("ANTHROPIC_API_KEY"):
-            self.providers[LLMProvider.ANTHROPIC] = anthropic.Anthropic(
-                api_key=os.environ.get("ANTHROPIC_API_KEY")
-            )
-
-        # Gemini
-        if os.environ.get("GEMINI_API_KEY"):
-            self.providers[LLMProvider.GEMINI] = GenerativeModel(
-                model_name="gemini-pro",
-                api_key=os.environ.get("GEMINI_API_KEY")
-            )
-
-    async def generate_response(
+    async def generate(
         self,
         prompt: str,
         provider: LLMProvider = LLMProvider.OPENAI,
+        context: Optional[Dict[str, Any]] = None,
         max_tokens: int = 500
-    ) -> Optional[str]:
-        """Generate response using specified LLM provider"""
+    ) -> str:
+        """Generate response using specified provider"""
         try:
             if provider not in self.providers:
                 raise ValueError(f"Provider {provider} not initialized")
 
             if provider == LLMProvider.OPENAI:
-                return await self._generate_openai(prompt, max_tokens)
-            elif provider == LLMProvider.ANTHROPIC:
-                return await self._generate_anthropic(prompt, max_tokens)
-            elif provider == LLMProvider.GEMINI:
-                return await self._generate_gemini(prompt, max_tokens)
+                # Enhance prompt with context if provided
+                enhanced_prompt = prompt
+                if context:
+                    agent_role = context.get('agent_role', '')
+                    enhanced_prompt = f"""You are {agent_role}. 
+                    Your expertise is in {context.get('agent_id', '').replace('_', ' ')}.
+
+                    User message: {prompt}
+
+                    Respond in a helpful, engaging way focusing on your specific expertise.
+                    Be concise but thorough in your guidance."""
+
+                # the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
+                # do not change this unless explicitly requested by the user
+                response = self.providers[LLMProvider.OPENAI].chat.completions.create(
+                    model="gpt-4o",
+                    messages=[{"role": "user", "content": enhanced_prompt}],
+                    max_tokens=max_tokens,
+                    temperature=0.7
+                )
+                return response.choices[0].message.content
             else:
                 raise ValueError(f"Provider {provider} not implemented")
 
         except Exception as e:
-            self.logger.error(f"Error generating response with {provider}: {e}")
-            return None
-
-    async def _generate_openai(self, prompt: str, max_tokens: int) -> str:
-        """Generate response using OpenAI"""
-        # the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
-        # do not change this unless explicitly requested by the user
-        response = self.providers[LLMProvider.OPENAI].chat.completions.create(
-            model="gpt-4o",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=max_tokens
-        )
-        return response.choices[0].message.content
-
-    async def _generate_anthropic(self, prompt: str, max_tokens: int) -> str:
-        """Generate response using Anthropic"""
-        response = self.providers[LLMProvider.ANTHROPIC].messages.create(
-            model="claude-3",
-            max_tokens=max_tokens,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        return response.content[0].text
-
-    async def _generate_gemini(self, prompt: str, max_tokens: int) -> str:
-        """Generate response using Gemini"""
-        response = self.providers[LLMProvider.GEMINI].generate_content(
-            prompt,
-            generation_config={"max_output_tokens": max_tokens}
-        )
-        return response.text
+            self.logger.error(f"Error generating response with {provider}: {str(e)}")
+            raise
 
     def get_available_providers(self) -> Dict[LLMProvider, bool]:
         """Get dictionary of available providers"""
