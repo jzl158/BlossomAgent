@@ -300,6 +300,12 @@ def use_cases():
     logger.info("Use cases page accessed")
     return render_template('use-cases.html')
 
+@app.route('/use-cases-detailed')
+def use_cases_detailed():
+    """Detailed use cases page"""
+    logger.info("Detailed use cases page accessed")
+    return render_template('use-cases-detailed.html')
+
 async def initialize_system():
     """Initialize all system components"""
     try:

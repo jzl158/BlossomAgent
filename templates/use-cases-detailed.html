@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Use Cases - Blossom Framework{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 mb-4">Blossom Framework Use Cases</h1>
+            <p class="lead">Explore how different industries leverage our engagement agents for community growth</p>
+        </div>
+    </div>
+
+    <!-- Web3 & Blockchain Section -->
+    <div class="card bg-dark border-primary mb-5">
+        <div class="card-body p-4">
+            <h2 class="h3 mb-4">
+                <i class="bi bi-currency-bitcoin me-2"></i>
+                Web3 & Blockchain Ecosystems
+            </h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light h-100">
+                        <div class="card-body">
+                            <h5>DAO Engagement & Governance</h5>
+                            <p>Encourage active participation in decentralized autonomous organizations (DAOs) by rewarding consistent voting, discussion, and proposal contributions.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light h-100">
+                        <div class="card-body">
+                            <h5>NFT & Metaverse Communities</h5>
+                            <p>Create gamified quests, challenges, and leaderboard competitions to drive NFT trading, metaverse participation, and digital asset ownership.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light h-100">
+                        <div class="card-body">
+                            <h5>Crypto Learning Platforms</h5>
+                            <p>Use personalized AI-driven learning paths to educate users about blockchain technology, DeFi, and tokenomics.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <h6 class="text-primary">Agents in Action:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check2-circle me-2"></i>Social Dynamics Agent fosters peer engagement in DAOs</li>
+                    <li><i class="bi bi-check2-circle me-2"></i>Habit Formation Agent drives daily engagement in NFT marketplaces</li>
+                    <li><i class="bi bi-check2-circle me-2"></i>Evolution Agent adapts engagement strategies based on trends</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Creator & Influencer Communities Section -->
+    <div class="card bg-dark border-success mb-5">
+        <div class="card-body p-4">
+            <h2 class="h3 mb-4">
+                <i class="bi bi-camera-video me-2"></i>
+                Creator & Influencer Communities
+            </h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light h-100">
+                        <div class="card-body">
+                            <h5>Content Monetization & Engagement</h5>
+                            <p>Help creators gamify fan engagement through exclusive challenges, digital rewards, and subscriber perks.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light h-100">
+                        <div class="card-body">
+                            <h5>AI-Powered Community Growth</h5>
+                            <p>Personalize interactions by identifying audience preferences and tailoring experiences to keep fans engaged.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light h-100">
+                        <div class="card-body">
+                            <h5>Brand Collaborations & Promotions</h5>
+                            <p>Use AI agents to facilitate collabs between creators and brands, ensuring high-value, data-driven partnerships.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <h6 class="text-success">Agents in Action:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check2-circle me-2"></i>Motivation Mapping Agent customizes engagement strategies based on audience interests</li>
+                    <li><i class="bi bi-check2-circle me-2"></i>Feedback Loop Agent delivers instant recognition for fan participation</li>
+                    <li><i class="bi bi-check2-circle me-2"></i>Emotional Anchoring Agent creates deeper community connection through storytelling</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional sections following the same pattern -->
+    
+    <!-- CTA Section -->
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('agents') }}" class="btn btn-primary btn-lg px-5">
+                Start Building Your Community
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
