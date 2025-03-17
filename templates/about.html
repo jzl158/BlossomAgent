@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}About Blossom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 mb-4">Blossom Engagement for Thriving Communities</h1>
+        </div>
+    </div>
+
+    <!-- Mission Statement -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <div class="card bg-dark border-0 shadow">
+                <div class="card-body p-4">
+                    <p class="lead">
+                        At Skylark, we believe in the power of engagement-driven communities. Whether you're building a Web3 ecosystem, a creator hub, or an educational network, our intelligent multi-agent system empowers community owners with adaptive, gamified, and data-driven engagement solutions.
+                    </p>
+                    <p class="lead mb-0">
+                        Through our 8 dynamic AI-powered engagement agents, Blossom transforms how communities motivate participation, track behavior, provide feedback, and evolve based on real-time insights.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="display-5 mb-4">How It Works</h2>
+            <p class="lead mb-5">
+                Blossom allows builders to incorporate these 8 agents into intelligent engagement experiences for their audience. Using a modular approach, you can:
+            </p>
+        </div>
+    </div>
+
+    <!-- Features Grid -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100 bg-dark border-primary">
+                <div class="card-body">
+                    <h3 class="card-title h4">
+                        <i class="bi bi-cpu me-2"></i>
+                        Enable Agents of Choice
+                    </h3>
+                    <p class="card-text">Choose the core AI archetype that aligns with your application.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 bg-dark border-success">
+                <div class="card-body">
+                    <h3 class="card-title h4">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Enhance with Additional Agents
+                    </h3>
+                    <p class="card-text">Integrate 1-3 supporting AI agents to refine how your community interacts.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 bg-dark border-info">
+                <div class="card-body">
+                    <h3 class="card-title h4">
+                        <i class="bi bi-sliders me-2"></i>
+                        Customize Features
+                    </h3>
+                    <p class="card-text">Build on top with different mechanisms to enable the engagement functionalities.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 bg-dark border-warning">
+                <div class="card-body">
+                    <h3 class="card-title h4">
+                        <i class="bi bi-people me-2"></i>
+                        Collaborate with Other Agents
+                    </h3>
+                    <p class="card-text">Access our Agent Marketplace to integrate cross-community engagement models.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Engagement Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-dark border-0 shadow">
+                <div class="card-body p-4">
+                    <h3 class="h4 mb-3">
+                        <i class="bi bi-chat-dots me-2"></i>
+                        Engage with Users
+                    </h3>
+                    <p class="mb-0">
+                        Deliver conversational AI, automated quests, and real-time feedback loops through developed experiences. Builders can even monetize access to more than one agent.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('agents') }}" class="btn btn-primary btn-lg px-5">
+                Start Building
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -288,6 +288,12 @@ def get_stats():
         logger.error(f"Error getting stats: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/about')
+def about():
+    """About page"""
+    logger.info("About page accessed")
+    return render_template('about.html')
+
 async def initialize_system():
     """Initialize all system components"""
     try:
