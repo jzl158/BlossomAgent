@@ -294,6 +294,12 @@ def about():
     logger.info("About page accessed")
     return render_template('about.html')
 
+@app.route('/use-cases')
+def use_cases():
+    """Use cases page"""
+    logger.info("Use cases page accessed")
+    return render_template('use-cases.html')
+
 async def initialize_system():
     """Initialize all system components"""
     try:
