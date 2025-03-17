@@ -21,9 +21,9 @@ llm_provider = LLMProviderManager()
 
 @app.route('/')
 def index():
-    """Root endpoint providing API documentation"""
-    logger.info("Root endpoint accessed")
-    return render_template('base.html', title='Home')
+    """Landing page"""
+    logger.info("Landing page accessed")
+    return render_template('index.html')
 
 @app.route('/agents', methods=['GET'])
 def agents():
