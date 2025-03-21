@@ -306,6 +306,12 @@ def use_cases_detailed():
     logger.info("Detailed use cases page accessed")
     return render_template('use-cases-detailed.html')
 
+@app.route('/api-access')
+def api_access():
+    """API access page"""
+    logger.info("API access page accessed")
+    return render_template('api_access.html')
+
 async def initialize_system():
     """Initialize all system components"""
     try:

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}API Access - Blossom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 mb-4">Blossom API Access</h1>
+            <p class="lead">Integrate our powerful engagement agents directly into your applications</p>
+        </div>
+    </div>
+
+    <!-- API Overview -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <div class="card bg-dark border-0 shadow">
+                <div class="card-body p-4">
+                    <h2 class="h3 mb-4">Quick Start</h2>
+                    <p class="lead">
+                        Access our suite of engagement agents through our REST API. Build custom integrations 
+                        and leverage our AI-powered engagement tools programmatically.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card bg-dark border-primary">
+                <div class="card-body p-4">
+                    <h3 class="card-title h4">
+                        <i class="bi bi-key me-2"></i>
+                        Authentication
+                    </h3>
+                    <p>All API requests require an API key for authentication. Get your API key by registering at our developer portal.</p>
+                    <div class="bg-dark p-3 rounded mt-3">
+                        <code class="text-light">
+                            Authorization: Bearer YOUR_API_KEY
+                        </code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Endpoints Grid -->
+    <div class="row g-4 mb-5">
+        <!-- Generate Response -->
+        <div class="col-md-6">
+            <div class="card h-100 bg-dark border-success">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="bi bi-chat-dots me-2"></i>
+                        Generate Response
+                    </h4>
+                    <p class="card-text">Generate contextual responses from any of our engagement agents.</p>
+                    <div class="mt-3">
+                        <code class="text-light">POST /api/v1/generate</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analyze Engagement -->
+        <div class="col-md-6">
+            <div class="card h-100 bg-dark border-info">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="bi bi-graph-up me-2"></i>
+                        Analyze Engagement
+                    </h4>
+                    <p class="card-text">Get insights and analytics about user engagement patterns.</p>
+                    <div class="mt-3">
+                        <code class="text-light">POST /api/v1/analyze</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documentation Link -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <a href="https://skylark.gitbook.io/skylarkagenticframework" class="btn btn-primary btn-lg px-5">
+                View Full Documentation
+                <i class="bi bi-book ms-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
