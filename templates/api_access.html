@@ -227,11 +227,75 @@ Content-Type: application/json</code></pre>
 }</code></pre>
 
                         <h5 class="h6 mb-2">Response Format</h5>
-                        <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">{
+                        <pre class="bg-dark p-3 rounded border border-light mb-3"><code class="text-light">{
     "success": true,
     "response": "Generated response text",
     "agent": "motivation_mapping"
 }</code></pre>
+
+                        <h5 class="h6 mb-2">Sample Code</h5>
+
+                        <!-- Node.js -->
+                        <div class="mb-3">
+                            <h6 class="mb-2">Node.js</h6>
+                            <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">const axios = require('axios');
+
+const apiKey = 'YOUR_API_KEY';
+const url = 'https://[your-domain]/api/v1/generate';
+
+async function generateResponse() {
+    try {
+        const response = await axios.post(url, {
+            agent: 'motivation_mapping',
+            prompt: 'What motivates successful community engagement?'
+        }, {
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        console.log(response.data);
+    } catch (error) {
+        console.error('Error:', error.response?.data || error.message);
+    }
+}
+
+generateResponse();</code></pre>
+                        </div>
+
+                        <!-- Python -->
+                        <div class="mb-3">
+                            <h6 class="mb-2">Python</h6>
+                            <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">import requests
+
+api_key = 'YOUR_API_KEY'
+url = 'https://[your-domain]/api/v1/generate'
+
+headers = {
+    'Authorization': f'Bearer {api_key}',
+    'Content-Type': 'application/json'
+}
+
+data = {
+    'agent': 'motivation_mapping',
+    'prompt': 'What motivates successful community engagement?'
+}
+
+response = requests.post(url, json=data, headers=headers)
+print(response.json())</code></pre>
+                        </div>
+
+                        <!-- cURL -->
+                        <div>
+                            <h6 class="mb-2">cURL</h6>
+                            <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">curl -X POST https://[your-domain]/api/v1/generate \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "agent": "motivation_mapping",
+        "prompt": "What motivates successful community engagement?"
+    }'</code></pre>
+                        </div>
                     </div>
 
                     <!-- Analyze Engagement Endpoint -->
@@ -261,7 +325,7 @@ Content-Type: application/json</code></pre>
 }</code></pre>
 
                         <h5 class="h6 mb-2">Response Format</h5>
-                        <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">{
+                        <pre class="bg-dark p-3 rounded border border-light mb-3"><code class="text-light">{
     "success": true,
     "analysis": {
         "user_id": "example_user",
@@ -285,6 +349,73 @@ Content-Type: application/json</code></pre>
         ]
     }
 }</code></pre>
+
+                        <h5 class="h6 mb-2">Sample Code</h5>
+
+                        <!-- Node.js -->
+                        <div class="mb-3">
+                            <h6 class="mb-2">Node.js</h6>
+                            <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">const axios = require('axios');
+
+const apiKey = 'YOUR_API_KEY';
+const url = 'https://[your-domain]/api/v1/analyze';
+
+async function analyzeEngagement() {
+    try {
+        const response = await axios.post(url, {
+            user_id: 'example_user',
+            timeframe: 'last_7_days',
+            metrics: ['participation', 'consistency']
+        }, {
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        console.log(response.data);
+    } catch (error) {
+        console.error('Error:', error.response?.data || error.message);
+    }
+}
+
+analyzeEngagement();</code></pre>
+                        </div>
+
+                        <!-- Python -->
+                        <div class="mb-3">
+                            <h6 class="mb-2">Python</h6>
+                            <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">import requests
+
+api_key = 'YOUR_API_KEY'
+url = 'https://[your-domain]/api/v1/analyze'
+
+headers = {
+    'Authorization': f'Bearer {api_key}',
+    'Content-Type': 'application/json'
+}
+
+data = {
+    'user_id': 'example_user',
+    'timeframe': 'last_7_days',
+    'metrics': ['participation', 'consistency']
+}
+
+response = requests.post(url, json=data, headers=headers)
+print(response.json())</code></pre>
+                        </div>
+
+                        <!-- cURL -->
+                        <div>
+                            <h6 class="mb-2">cURL</h6>
+                            <pre class="bg-dark p-3 rounded border border-light"><code class="text-light">curl -X POST https://[your-domain]/api/v1/analyze \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "user_id": "example_user",
+        "timeframe": "last_7_days",
+        "metrics": ["participation", "consistency"]
+    }'</code></pre>
+                        </div>
                     </div>
                 </div>
             </div>
