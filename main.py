@@ -375,6 +375,103 @@ def deactivate_key(key_id):
     return redirect(url_for('api_access'))
 
 
+@app.route('/api/v1/generate', methods=['POST'])
+def generate_response():
+    """Generate response from engagement agents"""
+    # Check API key
+    auth_header = request.headers.get('Authorization')
+    if not auth_header or not auth_header.startswith('Bearer '):
+        return jsonify({"error": "Missing or invalid API key"}), 401
+
+    api_key = auth_header.split(' ')[1]
+    key_record = APIKey.query.filter_by(key=api_key, is_active=True).first()
+    if not key_record:
+        return jsonify({"error": "Invalid or inactive API key"}), 401
+
+    try:
+        # Update last used timestamp
+        key_record.update_last_used()
+
+        data = request.get_json()
+        if not data or 'agent' not in data or 'prompt' not in data:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        # Generate response using the specified agent
+        agent_id = data['agent']
+        prompt = data['prompt']
+
+        response = asyncio.run(llm_provider.generate(
+            prompt=prompt,
+            provider=LLMProvider.OPENAI,
+            context={
+                'agent_id': agent_id,
+                'agent_role': agent_id.replace('_', ' ').title()
+            }
+        ))
+
+        return jsonify({
+            "success": True,
+            "response": response,
+            "agent": agent_id
+        })
+
+    except Exception as e:
+        logger.error(f"Error generating response: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/v1/analyze', methods=['POST'])
+def analyze_engagement():
+    """Analyze user engagement patterns"""
+    # Check API key
+    auth_header = request.headers.get('Authorization')
+    if not auth_header or not auth_header.startswith('Bearer '):
+        return jsonify({"error": "Missing or invalid API key"}), 401
+
+    api_key = auth_header.split(' ')[1]
+    key_record = APIKey.query.filter_by(key=api_key, is_active=True).first()
+    if not key_record:
+        return jsonify({"error": "Invalid or inactive API key"}), 401
+
+    try:
+        # Update last used timestamp
+        key_record.update_last_used()
+
+        data = request.get_json()
+        if not data or 'user_id' not in data or 'timeframe' not in data:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        # Mock engagement analysis response
+        analysis = {
+            "user_id": data['user_id'],
+            "timeframe": data['timeframe'],
+            "metrics": {
+                "participation_rate": 0.85,
+                "engagement_score": 92,
+                "consistency_index": 0.78,
+                "peak_activity_times": ["14:00", "19:00"],
+                "preferred_content_types": ["challenges", "discussions"]
+            },
+            "trends": {
+                "weekly_growth": "+15%",
+                "most_active_day": "Wednesday",
+                "engagement_quality": "High"
+            },
+            "recommendations": [
+                "Increase participation in group challenges",
+                "Engage more during peak community hours",
+                "Contribute to trending topics"
+            ]
+        }
+
+        return jsonify({
+            "success": True,
+            "analysis": analysis
+        })
+
+    except Exception as e:
+        logger.error(f"Error analyzing engagement: {e}")
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == "__main__":
     # Initialize database
     with app.app_context():

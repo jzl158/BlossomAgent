@@ -109,6 +109,91 @@
     </div>
     {% endif %}
 
+    <!-- API Playground -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <div class="card bg-dark border-info">
+                <div class="card-body p-4">
+                    <h2 class="h3 mb-4">API Playground</h2>
+                    <p class="lead mb-4">Test your API key with our sample endpoints</p>
+
+                    <!-- API Key Input -->
+                    <div class="mb-4">
+                        <label for="testApiKey" class="form-label">Your API Key</label>
+                        <input type="text" class="form-control bg-dark text-light" id="testApiKey" 
+                               placeholder="Enter your API key">
+                    </div>
+
+                    <!-- Endpoint Testing -->
+                    <div class="accordion" id="endpointAccordion">
+                        <!-- Generate Response Endpoint -->
+                        <div class="accordion-item bg-dark">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button bg-dark text-light" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#generateEndpoint">
+                                    <code class="me-2">POST /api/v1/generate</code>
+                                    Generate Response
+                                </button>
+                            </h3>
+                            <div id="generateEndpoint" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Request Body</label>
+                                        <textarea class="form-control bg-dark text-light" rows="4" id="generateBody">
+{
+    "agent": "motivation_mapping",
+    "prompt": "What motivates successful community engagement?"
+}</textarea>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="testEndpoint('generate')">
+                                        Test Endpoint
+                                        <i class="bi bi-play-fill ms-2"></i>
+                                    </button>
+                                    <div class="mt-3" id="generateResponse" style="display: none;">
+                                        <label class="form-label">Response</label>
+                                        <pre class="bg-dark p-3 rounded border border-light"><code class="text-light" id="generateResponseText"></code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analyze Engagement Endpoint -->
+                        <div class="accordion-item bg-dark">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button bg-dark text-light collapsed" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#analyzeEndpoint">
+                                    <code class="me-2">POST /api/v1/analyze</code>
+                                    Analyze Engagement
+                                </button>
+                            </h3>
+                            <div id="analyzeEndpoint" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Request Body</label>
+                                        <textarea class="form-control bg-dark text-light" rows="4" id="analyzeBody">
+{
+    "user_id": "example_user",
+    "timeframe": "last_7_days",
+    "metrics": ["participation", "consistency"]
+}</textarea>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="testEndpoint('analyze')">
+                                        Test Endpoint
+                                        <i class="bi bi-play-fill ms-2"></i>
+                                    </button>
+                                    <div class="mt-3" id="analyzeResponse" style="display: none;">
+                                        <label class="form-label">Response</label>
+                                        <pre class="bg-dark p-3 rounded border border-light"><code class="text-light" id="analyzeResponseText"></code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- API Overview -->
     <div class="row mb-5">
         <div class="col-lg-10 mx-auto">
@@ -184,4 +269,37 @@
         </div>
     </div>
 </div>
+
+<!-- JavaScript for API Testing -->
+<script>
+async function testEndpoint(endpoint) {
+    const apiKey = document.getElementById('testApiKey').value;
+    if (!apiKey) {
+        alert('Please enter your API key');
+        return;
+    }
+
+    const body = JSON.parse(document.getElementById(`${endpoint}Body`).value);
+    const responseDiv = document.getElementById(`${endpoint}Response`);
+    const responseText = document.getElementById(`${endpoint}ResponseText`);
+
+    try {
+        const response = await fetch(`/api/v1/${endpoint}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        responseDiv.style.display = 'block';
+        responseText.textContent = JSON.stringify(data, null, 2);
+    } catch (error) {
+        responseDiv.style.display = 'block';
+        responseText.textContent = `Error: ${error.message}`;
+    }
+}
+</script>
 {% endblock %}
