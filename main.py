@@ -1,10 +1,10 @@
 import logging
 import os
 import asyncio
-from flask import Flask, jsonify, render_template, request, redirect, url_for, session
+from flask import Flask, jsonify, render_template, request, redirect, url_for, session, flash
 from utils.framework import Framework
 from utils.agent_manager import AgentManager
-from data.models import init_db
+from data.models import db, User, APIKey
 from llm.providers import LLMProviderManager, LLMProvider
 
 # Configure logging
@@ -13,6 +13,15 @@ logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET")
+
+# Configure the database, relative to the app instance folder
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_recycle": 300,
+    "pool_pre_ping": True,
+}
+# initialize the app with the extension, flask-sqlalchemy >= 3.0.x
+db.init_app(app)
 
 # Initialize components
 framework = Framework()
@@ -306,32 +315,70 @@ def use_cases_detailed():
     logger.info("Detailed use cases page accessed")
     return render_template('use-cases-detailed.html')
 
-@app.route('/api-access')
+@app.route('/api-access', methods=['GET', 'POST'])
 def api_access():
-    """API access page"""
+    """API access page with key generation"""
     logger.info("API access page accessed")
-    return render_template('api_access.html')
 
-async def initialize_system():
-    """Initialize all system components"""
+    # Demo user for now - in production this would be a logged-in user
+    demo_user = User.query.filter_by(email='demo@example.com').first()
+    if not demo_user:
+        demo_user = User(email='demo@example.com', name='Demo User')
+        db.session.add(demo_user)
+        db.session.commit()
+
+    if request.method == 'POST':
+        key_name = request.form.get('key_name')
+        if not key_name:
+            flash('Please provide a name for your API key', 'error')
+            return redirect(url_for('api_access'))
+
+        try:
+            # Generate new API key
+            new_api_key = APIKey(
+                key=APIKey.generate_key(),
+                name=key_name,
+                user=demo_user
+            )
+            db.session.add(new_api_key)
+            db.session.commit()
+
+            # Get existing keys for display
+            existing_keys = APIKey.query.filter_by(user_id=demo_user.id).all()
+
+            return render_template('api_access.html',
+                                new_key=new_api_key.key,
+                                existing_keys=existing_keys)
+
+        except Exception as e:
+            logger.error(f"Error generating API key: {e}")
+            flash('Failed to generate API key', 'error')
+            return redirect(url_for('api_access'))
+
+    # GET request - show existing keys
+    existing_keys = APIKey.query.filter_by(user_id=demo_user.id).all()
+    return render_template('api_access.html', existing_keys=existing_keys)
+
+@app.route('/deactivate-key/<int:key_id>', methods=['POST'])
+def deactivate_key(key_id):
+    """Deactivate an API key"""
+    logger.info(f"Deactivating API key {key_id}")
+
     try:
-        logger.info("Starting system initialization...")
-        init_db()
-        await framework.initialize()
-        await agent_manager.initialize()
-        logger.info("System initialization complete")
+        api_key = APIKey.query.get_or_404(key_id)
+        api_key.deactivate()
+        flash('API key deactivated successfully', 'success')
     except Exception as e:
-        logger.error(f"Failed to initialize system: {e}")
-        raise
+        logger.error(f"Error deactivating API key: {e}")
+        flash('Failed to deactivate API key', 'error')
 
-# Initialize the system at startup
-try:
-    asyncio.run(initialize_system())
-    logger.info("System initialization completed")
-except Exception as e:
-    logger.error(f"System initialization failed: {e}")
-    raise
+    return redirect(url_for('api_access'))
+
 
 if __name__ == "__main__":
+    # Initialize database
+    with app.app_context():
+        db.create_all()
+
     # Run the Flask development server
     app.run(host="0.0.0.0", port=5000, debug=True)
