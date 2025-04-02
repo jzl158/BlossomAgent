@@ -15,13 +15,17 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET")
 
 # Configure the database, relative to the app instance folder
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///app.db")
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
 }
 # initialize the app with the extension, flask-sqlalchemy >= 3.0.x
-db.init_app(app)
+with app.app_context():
+    db.init_app(app)
+    # Create database directory if it doesn't exist
+    os.makedirs(os.path.dirname(app.config["SQLALCHEMY_DATABASE_URI"].replace('sqlite:///', '')), exist_ok=True)
+    db.create_all()
 
 # Initialize components
 framework = Framework()
